@@ -6,7 +6,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.preprocessing import normalize
 
 
-def features(prompts, vectors, history, query):
+def projections(prompts, vectors, history, query):
     semantic = normalize(vectors.astype(np.float64))
     pca = PCA(
         n_components=min(32, len(history) - 1, semantic.shape[1]), svd_solver="full"
@@ -22,8 +22,11 @@ def features(prompts, vectors, history, query):
 
     def transform(indices):
         lexical = tfidf.transform([prompts[i] for i in indices])
-        return np.column_stack(
-            (pca.transform(semantic[indices]), svd.transform(lexical))
-        )
+        return pca.transform(semantic[indices]), svd.transform(lexical)
 
     return transform(history), transform(query)
+
+
+def features(prompts, vectors, history, query):
+    train, test = projections(prompts, vectors, history, query)
+    return np.column_stack(train), np.column_stack(test)

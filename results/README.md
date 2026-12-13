@@ -6,7 +6,7 @@ We ran the [evaluation code](https://github.com/dove667/dpdm-agent/tree/923f8c7/
 
 ## Reading the results
 
-- **ToolSandbox** showed the largest gain over logistic regression at 128 cases. At 32 cases the DPDM score varied substantially by history sample. This makes ToolSandbox a useful candidate for testing which experiences to retain.
+- **ToolSandbox** showed the largest gain over logistic regression at 128 cases. At 32 cases the DPDM score varied substantially by history sample. The [feature ablation](ablation.md) exposed an argument-count shortcut that should be controlled in future memory experiments.
 - **BFCL** zero-shot accuracy fell below chance. All 111 reference positions were checked against the original action pairs. In a separate check on every tenth query starting at index zero, the full Qwen forward pass and the restricted candidate scorer agreed on all 12 choices. Prompt sensitivity remains an open question.
 - **ToolACE** four-shot prompting got 122 of 128 decisions right. DPDM got 121 right in each 128-case run. The four examples for seed 11 lack a text-only reply, so history-based classifiers cannot predict that class for the 14 text-only queries. Prompting can still select it.
 

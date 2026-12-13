@@ -2,7 +2,13 @@
 
 Can a frozen tabular model use past decisions to choose an agent's next action? This repository reproduces the core method of [Decoupled Predictive Decision Making](https://arxiv.org/abs/2611.02075) on three tool-use tasks. Qwen3.5-4B encodes each case once. LimiX-2 uses a table of labeled cases to predict the answer. Both checkpoints stay frozen.
 
-## Results
+## What matters in the feature table?
+
+With 128 examples, the frozen Qwen representation alone reached **77.84%** macro accuracy with LimiX-2. Adding TF-IDF gave **77.61%**. Adding structured counts to the semantic representation instead gave **81.96%**, but most of that gain came from a shortcut in ToolSandbox. Removing the two argument counts dropped its task score from 84.62% to 69.74%.
+
+[Five feature sets and the argument-count check](results/ablation.md) · [Reproduce this comparison](#reproduce-the-feature-ablation)
+
+## Original semantic + lexical baseline
 
 **With 128 labeled cases per task, DPDM reached 77.61% macro accuracy across 369 held-out decisions.** Logistic regression reached 74.10% on the same features. Most of the gap came from ToolSandbox, where DPDM gained 9.49 percentage points. The two methods tied on BFCL.
 
@@ -60,3 +66,16 @@ Run CPU tests with `python -m unittest discover -s tests`. Generated data, model
 - Mo et al., [Decoupled Predictive Decision Making](https://arxiv.org/pdf/2611.02075), especially Appendices A, B, C and F.
 - Stable AI, [LimiX](https://github.com/limix-ldm-ai/LimiX). This independent implementation uses the published inference package.
 - [ToolPRMBench](https://github.com/David-Li0406/ToolPRMBench/tree/b43164fbb2cd2963e1906a6fe62a86e7ce05973e/data) and [ToolACE](https://huggingface.co/datasets/Team-ACE/ToolACE). The data loader pins both revisions.
+
+## Reproduce the feature ablation
+
+The [ablation study](results/ablation.md) compares five feature sets on the same decisions. To rebuild its tables from the published counts, run `python -m dpdm.ablation_report results/ablation.csv`. To rerun inference after the encoding step above, use the cached Qwen representations.
+
+```bash
+python -m dpdm.ablate
+python -m dpdm.ablation_report
+python -m dpdm.argument_audit
+python -m dpdm.ablate --drop-argument-counts
+```
+
+The two evaluation runs write `artifacts/ablation.csv` and `artifacts/no_arguments.csv`. The latter removes only the explicit counts of candidate arguments. The candidate text is unchanged.

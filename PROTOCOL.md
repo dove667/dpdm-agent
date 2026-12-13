@@ -23,3 +23,18 @@ Show the conversation, compact tool signatures and both possible next actions. S
 The full study covers 50 benchmarks. We use one encoder, a single target prompt per record, our own feature and prompt budgets, public ToolPRMBench partitions and a sampled ToolACE split. The four-shot setting fixes prompt cost at a small number of examples. It does not reproduce the paper's largest completed context search. Comparing four demonstrations with 128 historical rows changes both method and feedback budget.
 
 DPDM Appendix F tests label permutation, repeated records and semantic features. This experiment varies the amount of random history. It does not optimize which records to retain under a memory limit.
+
+## Feature ablation
+
+Each task, seed and history budget defines one comparison. We fit both projections once per comparison, then select the same columns for each variant that uses them. A uses semantic features, B lexical features, C both, D semantic and structured features, and E all three. The classifier settings and query order stay fixed. C repeats the original experiment. We omit the majority rule because it never reads the features.
+
+[Structural features](dpdm/structure.py) are numeric summaries of fields already visible in each prompt. We derived them for this study. They are not runtime telemetry or a reconstruction of the authors' native columns.
+
+| Task | Columns in order |
+|---|---|
+| BFCL and ToolSandbox | Number of user, assistant and tool messages. For A and then B, an indicator for a named tool, argument count and text content length in characters. Nine columns total. |
+| ToolACE | Number of tools, total declared parameters, total required parameters, request length in characters, whitespace-separated word count and count of question marks. Six columns total. |
+
+For the pairwise tasks, A and B here refer to the displayed candidate positions. We parse the shuffled prompt to preserve that order. We never read the gold position, rationale or source ID to build these columns. A column can be constant on a particular split. The CSV counts columns before model-specific preprocessing.
+
+Interpret differences **within the same history budget**. Adding columns changes both the information exposed to the classifier and its input width. Moving from 4 to 128 examples also changes the fitted projections. No feature variant was chosen on a separate validation set.
