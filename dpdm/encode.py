@@ -76,13 +76,9 @@ def main():
     parser.add_argument("--tasks", nargs="+", choices=TASKS, default=TASKS)
     args = parser.parse_args()
     tokenizer = AutoTokenizer.from_pretrained(args.model, padding_side="left")
-    model = (
-        Qwen3_5ForConditionalGeneration.from_pretrained(
-            args.model, dtype=torch.bfloat16, attn_implementation="sdpa"
-        )
-        .eval()
-        .to("cuda")
-    )
+    model = Qwen3_5ForConditionalGeneration.from_pretrained(
+        args.model, device_map="cuda", dtype=torch.bfloat16, attn_implementation="sdpa"
+    ).eval()
     for task in args.tasks:
         rows = load(task)
         classes = 3 if task == "ToolACE" else 2
